@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Navy and dark background colors */
+  --background: hsl(222, 84%, 5%);
+  --foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 8%);
+  --card-foreground: hsl(210, 40%, 95%);
+  --popover: hsl(222, 84%, 8%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  
+  /* Purple and blue accent colors */
+  --primary: hsl(260, 100%, 70%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(222, 84%, 15%);
+  --secondary-foreground: hsl(210, 40%, 95%);
+  
+  /* Muted and accent colors */
+  --muted: hsl(222, 84%, 12%);
+  --muted-foreground: hsl(215, 16%, 47%);
+  --accent: hsl(222, 84%, 15%);
+  --accent-foreground: hsl(210, 40%, 95%);
+  
+  /* Status colors */
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --border: hsl(222, 84%, 15%);
+  --input: hsl(222, 84%, 12%);
+  --ring: hsl(260, 100%, 70%);
+  
+  /* Chart colors */
+  --chart-1: hsl(260, 100%, 70%);
+  --chart-2: hsl(220, 100%, 70%);
+  --chart-3: hsl(280, 100%, 70%);
+  --chart-4: hsl(240, 100%, 70%);
+  --chart-5: hsl(300, 100%, 70%);
+  
+  /* Sidebar colors */
+  --sidebar: hsl(222, 84%, 8%);
+  --sidebar-foreground: hsl(210, 40%, 95%);
+  --sidebar-primary: hsl(260, 100%, 70%);
+  --sidebar-primary-foreground: hsl(210, 40%, 98%);
+  --sidebar-accent: hsl(222, 84%, 15%);
+  --sidebar-accent-foreground: hsl(210, 40%, 95%);
+  --sidebar-border: hsl(222, 84%, 15%);
+  --sidebar-ring: hsl(260, 100%, 70%);
+  
+  /* Custom glassmorphism colors */
+  --glass-light: hsla(210, 40%, 98%, 0.1);
+  --glass-medium: hsla(210, 40%, 98%, 0.05);
+  --glass-dark: hsla(222, 84%, 8%, 0.8);
+  
+  /* Font and spacing */
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: hsl(222, 84%, 5%);
+  --foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 8%);
+  --card-foreground: hsl(210, 40%, 95%);
+  --popover: hsl(222, 84%, 8%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --primary: hsl(260, 100%, 70%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(222, 84%, 15%);
+  --secondary-foreground: hsl(210, 40%, 95%);
+  --muted: hsl(222, 84%, 12%);
+  --muted-foreground: hsl(215, 16%, 47%);
+  --accent: hsl(222, 84%, 15%);
+  --accent-foreground: hsl(210, 40%, 95%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --border: hsl(222, 84%, 15%);
+  --input: hsl(222, 84%, 12%);
+  --ring: hsl(260, 100%, 70%);
+  --chart-1: hsl(260, 100%, 70%);
+  --chart-2: hsl(220, 100%, 70%);
+  --chart-3: hsl(280, 100%, 70%);
+  --chart-4: hsl(240, 100%, 70%);
+  --chart-5: hsl(300, 100%, 70%);
+  --sidebar: hsl(222, 84%, 8%);
+  --sidebar-foreground: hsl(210, 40%, 95%);
+  --sidebar-primary: hsl(260, 100%, 70%);
+  --sidebar-primary-foreground: hsl(210, 40%, 98%);
+  --sidebar-accent: hsl(222, 84%, 15%);
+  --sidebar-accent-foreground: hsl(210, 40%, 95%);
+  --sidebar-border: hsl(222, 84%, 15%);
+  --sidebar-ring: hsl(260, 100%, 70%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background: linear-gradient(135deg, hsl(222, 84%, 5%) 0%, hsl(222, 84%, 8%) 50%, hsl(260, 100%, 20%) 100%);
+    min-height: 100vh;
+  }
+  
+  html {
+    @apply dark;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: var(--glass-dark);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-light);
+    @apply rounded-xl;
+  }
+  
+  .glass-sidebar {
+    background: var(--sidebar);
+    backdrop-filter: blur(15px);
+    border-right: 1px solid var(--sidebar-border);
+  }
+  
+  .kanban-column {
+    background: var(--glass-dark);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-medium);
+    @apply rounded-xl;
+  }
+  
+  .task-card {
+    background: var(--glass-dark);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-medium);
+    @apply rounded-lg transition-all duration-300;
+  }
+  
+  .task-card:hover {
+    background: hsl(var(--accent) / 0.5);
+    border-color: hsl(var(--primary) / 0.3);
+    transform: translateY(-4px);
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, hsl(260, 100%, 70%), hsl(220, 100%, 70%));
+    @apply text-primary-foreground font-medium transition-all duration-300 hover:scale-105 hover:-translate-y-0.5;
+  }
+  
+  .sidebar-item {
+    @apply transition-all duration-300 hover:bg-sidebar-accent hover:border-l-4 hover:border-sidebar-primary rounded-lg;
+  }
+  
+  .sidebar-item.active {
+    @apply bg-sidebar-accent border-l-4 border-sidebar-primary;
+  }
+}
