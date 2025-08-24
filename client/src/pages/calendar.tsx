@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -16,10 +16,11 @@ export default function CalendarPage() {
   const [view, setView] = useState<"month" | "week" | "day" | "list">("month");
 
   // Redirect to login if not authenticated
-  if (!user) {
-    setLocation("/login");
-    return null;
-  }
+  useEffect(() => {
+    if (!user) {
+      setLocation("/login");
+    }
+  }, [user, setLocation]);
 
   const { data: tasks = [] } = useQuery({
     queryKey: ["/api/tasks/calendar"],

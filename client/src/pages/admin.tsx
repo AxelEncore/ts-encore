@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -28,15 +28,13 @@ export default function AdminPage() {
   const [, setLocation] = useLocation();
 
   // Redirect to login if not authenticated or not admin
-  if (!user) {
-    setLocation("/login");
-    return null;
-  }
-
-  if (!hasRole(["admin"])) {
-    setLocation("/");
-    return null;
-  }
+  useEffect(() => {
+    if (!user) {
+      setLocation("/login");
+    } else if (!hasRole(["admin"])) {
+      setLocation("/");
+    }
+  }, [user, hasRole, setLocation]);
 
   const { data: userStats } = useQuery({
     queryKey: ["/api/stats/user"],

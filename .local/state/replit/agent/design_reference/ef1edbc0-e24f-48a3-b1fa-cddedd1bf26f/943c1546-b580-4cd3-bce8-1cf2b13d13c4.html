@@ -1,0 +1,1083 @@
+<html lang="ru" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENCORE | TASKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'navy': {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            600: '#475569'
+                        },
+                        'glass': {
+                            light: 'rgba(255, 255, 255, 0.1)',
+                            medium: 'rgba(255, 255, 255, 0.05)',
+                            dark: 'rgba(30, 41, 59, 0.8)'
+                        }
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-sidebar {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #6366f1 100%);
+        }
+        .task-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+        .task-card:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+        .kanban-column {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5b5bf6, #2563eb);
+            transform: translateY(-1px);
+        }
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 3px solid #6366f1;
+        }
+        .sidebar-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-left: 3px solid #6366f1;
+        }
+    </style>
+</head>
+<body class="h-full font-inter gradient-bg text-white overflow-hidden">
+    <!-- @COMPONENT: AppContainer -->
+    <div class="h-screen flex">
+        
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 glass-sidebar flex flex-col">
+            <!-- Logo -->
+            <div class="p-6 border-b border-white/10">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tasks text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold">ENCORE</h1>
+                        <p class="text-xs text-gray-400">TASKS</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <div class="sidebar-item active flex items-center space-x-3 p-3 rounded-lg cursor-pointer" data-page="home">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Главная</span>
+                </div>
+                <div class="sidebar-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer" data-page="boards">
+                    <i class="fas fa-columns w-5"></i>
+                    <span>Доски</span>
+                </div>
+                <div class="sidebar-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer" data-page="calendar">
+                    <i class="fas fa-calendar w-5"></i>
+                    <span>Календарь</span>
+                </div>
+                <div class="sidebar-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer" data-page="team">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Команда</span>
+                </div>
+                <div class="sidebar-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer" data-page="admin" data-admin-only="true">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Администрирование</span>
+                    <span class="ml-auto bg-red-500 text-xs px-2 py-1 rounded-full">0</span>
+                </div>
+                <div class="sidebar-item flex items-center space-x-3 p-3 rounded-lg cursor-pointer" data-page="settings">
+                    <i class="fas fa-sliders-h w-5"></i>
+                    <span>Настройки</span>
+                </div>
+            </nav>
+
+            <!-- Projects Section -->
+            <div class="p-4 border-t border-white/10">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold text-gray-300">Проекты</h3>
+                    <button class="w-6 h-6 bg-purple-600 rounded-lg flex items-center justify-center text-xs hover:bg-purple-700 transition-colors" id="addProjectBtn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="space-y-2" id="projectsList">
+                    <div class="flex items-center space-x-2 p-2 rounded-lg hover:bg-white/5 cursor-pointer project-item" data-project="main">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <span class="text-sm">Основной проект</span>
+                    </div>
+                    <!-- More projects would be loaded here -->
+                </div>
+                
+                <!-- Statistics -->
+                <div class="mt-4 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Всего задач:</span>
+                        <span data-bind="stats.totalTasks">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">В работе:</span>
+                        <span data-bind="stats.inProgress">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Выполнено:</span>
+                        <span data-bind="stats.completed">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- @COMPONENT: TopNavigation -->
+            <header class="h-16 glass-card border-b border-white/10 flex items-center justify-between px-6">
+                <div class="flex items-center space-x-4">
+                    <h2 class="text-xl font-semibold" data-bind="currentPage.title">Главная</h2>
+                    <span class="text-sm text-gray-400" data-bind="currentPage.subtitle">Сегодня 25.08.2025, У вас: 0 активных задач</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                        <i class="fas fa-calendar"></i>
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-sm font-semibold">
+                            A
+                        </div>
+                        <span class="text-sm" data-bind="user.name">Administrator</span>
+                        <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- @COMPONENT: PageContent -->
+            <main class="flex-1 p-6 overflow-auto">
+                
+                <!-- @COMPONENT: HomePage [default] -->
+                <div class="page-content" id="homePage">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold mb-2">Добро пожаловать, Administrator!</h1>
+                        <p class="text-gray-400">Сегодня 25.08.2025, У вас: 0 активных задач</p>
+                    </div>
+
+                    <!-- Task Statistics Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-gray-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-clock text-xl"></i>
+                                </div>
+                                <span class="text-3xl font-bold" data-bind="stats.pending">0</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-300">Всего задач</h3>
+                        </div>
+                        
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-yellow-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-play text-xl"></i>
+                                </div>
+                                <span class="text-3xl font-bold" data-bind="stats.inProgress">0</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-300">В работе</h3>
+                        </div>
+                        
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-check text-xl"></i>
+                                </div>
+                                <span class="text-3xl font-bold" data-bind="stats.completed">0</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-300">Выполнено</h3>
+                        </div>
+                        
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                                </div>
+                                <span class="text-3xl font-bold" data-bind="stats.overdue">0</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-300">Просрочено</h3>
+                        </div>
+                    </div>
+
+                    <!-- Recent Tasks and Overview -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Recent Tasks -->
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-clock mr-2 text-red-500"></i>
+                                    Недавние задачи
+                                </h3>
+                            </div>
+                            <div class="text-center py-8 text-gray-400">
+                                <p>Создать задачи на создавайтесь.</p>
+                            </div>
+                        </div>
+
+                        <!-- Attention Required -->
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-2 text-red-500"></i>
+                                    Требуют внимания
+                                </h3>
+                            </div>
+                            <div class="text-center py-8 text-gray-400">
+                                <p>Все задачи под контролем</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Overview -->
+                    <div class="mt-6">
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-chart-line mr-2 text-blue-500"></i>
+                                    Обзор проектов
+                                </h3>
+                            </div>
+                            <div class="text-center py-8 text-gray-400">
+                                <p>Создайте свой первый проект для начала работы</p>
+                                <button class="mt-4 btn-primary px-6 py-2 rounded-lg font-medium">
+                                    Создать проект
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: KanbanBoard -->
+                <div class="page-content hidden" id="boardsPage">
+                    <div class="mb-6 flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl font-bold">Канбан доска</h1>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <span class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                    <span class="text-sm">Основной проект</span>
+                                </span>
+                                <button class="text-sm text-gray-400 hover:text-white">
+                                    <i class="fas fa-filter mr-1"></i> Фильтры
+                                </button>
+                                <button class="text-sm text-gray-400 hover:text-white">
+                                    <i class="fas fa-sort mr-1"></i> created
+                                </button>
+                                <span class="text-sm text-gray-400">
+                                    <i class="fas fa-users mr-1"></i> Команда (3)
+                                </span>
+                            </div>
+                        </div>
+                        <button class="btn-primary px-6 py-3 rounded-lg font-medium flex items-center space-x-2" id="createTaskBtn">
+                            <i class="fas fa-plus"></i>
+                            <span>Создать задачу</span>
+                        </button>
+                    </div>
+
+                    <!-- Kanban Columns -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 h-full">
+                        <!-- To Do Column -->
+                        <div class="kanban-column rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-gray-500 rounded-full"></div>
+                                    <h3 class="font-semibold">К выполнению</h3>
+                                    <span class="bg-gray-600 text-xs px-2 py-1 rounded-full">1</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-3 min-h-[500px]">
+                                <!-- Task Card -->
+                                <div class="task-card rounded-lg p-4 cursor-pointer">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <span class="bg-red-500 text-xs px-2 py-1 rounded text-white">High</span>
+                                        <button class="text-gray-400 hover:text-white">
+                                            <i class="fas fa-ellipsis-h text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <h4 class="font-medium mb-2" data-mock="true">Создать дизайн главной страницы</h4>
+                                    <p class="text-sm text-gray-400 mb-3" data-mock="true">Разработать макет главной страницы с учетом современных трендов...</p>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex space-x-1">
+                                            <span class="bg-blue-500 text-xs px-2 py-1 rounded">дизайн</span>
+                                            <span class="bg-purple-500 text-xs px-2 py-1 rounded">ui/ux</span>
+                                        </div>
+                                        <span class="text-xs text-gray-400">19.08.2025</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <div class="w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center text-xs">
+                                            П
+                                        </div>
+                                        <span class="text-xs text-gray-400">Пользователь</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Add Task Placeholder -->
+                                <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-purple-500 transition-colors cursor-pointer">
+                                    <div class="text-gray-400">
+                                        <i class="fas fa-plus text-2xl mb-2"></i>
+                                        <p>Добавить задачу</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- In Progress Column -->
+                        <div class="kanban-column rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                    <h3 class="font-semibold">В работе</h3>
+                                    <span class="bg-gray-600 text-xs px-2 py-1 rounded-full">0</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-3 min-h-[500px]">
+                                <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-yellow-500 transition-colors cursor-pointer">
+                                    <div class="text-gray-400">
+                                        <i class="fas fa-plus text-2xl mb-2"></i>
+                                        <p>Добавить задачу</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Review Column -->
+                        <div class="kanban-column rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
+                                    <h3 class="font-semibold">На проверке</h3>
+                                    <span class="bg-gray-600 text-xs px-2 py-1 rounded-full">0</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-3 min-h-[500px]">
+                                <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-orange-500 transition-colors cursor-pointer">
+                                    <div class="text-gray-400">
+                                        <i class="fas fa-plus text-2xl mb-2"></i>
+                                        <p>Добавить задачу</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Done Column -->
+                        <div class="kanban-column rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <h3 class="font-semibold">Выполнено</h3>
+                                    <span class="bg-gray-600 text-xs px-2 py-1 rounded-full">1</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-3 min-h-[500px]">
+                                <!-- Completed Task -->
+                                <div class="task-card rounded-lg p-4 cursor-pointer opacity-75">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <span class="bg-green-500 text-xs px-2 py-1 rounded text-white">Medium</span>
+                                        <button class="text-gray-400 hover:text-white">
+                                            <i class="fas fa-ellipsis-h text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <h4 class="font-medium mb-2" data-mock="true">Настроить CI/CD pipeline</h4>
+                                    <p class="text-sm text-gray-400 mb-3" data-mock="true">Автоматизировать деплой процесс деплоя приложения</p>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex space-x-1">
+                                            <span class="bg-green-500 text-xs px-2 py-1 rounded">devops</span>
+                                            <span class="bg-blue-500 text-xs px-2 py-1 rounded">автоматизация</span>
+                                        </div>
+                                        <span class="text-xs text-gray-400">14.08.2025</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs">
+                                            М
+                                        </div>
+                                        <span class="text-xs text-gray-400">Менеджер</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center hover:border-green-500 transition-colors cursor-pointer">
+                                    <div class="text-gray-400">
+                                        <i class="fas fa-plus text-2xl mb-2"></i>
+                                        <p>Добавить задачу</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: CalendarPage -->
+                <div class="page-content hidden" id="calendarPage">
+                    <div class="mb-6 flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl font-bold">Календарь</h1>
+                            <p class="text-gray-400">Планирование задач и управление временем</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <button class="text-sm text-gray-400 hover:text-white">
+                                <i class="fas fa-filter mr-1"></i> Фильтры
+                            </button>
+                            <button class="btn-primary px-6 py-3 rounded-lg font-medium flex items-center space-x-2">
+                                <i class="fas fa-plus"></i>
+                                <span>Добавить</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Calendar Controls -->
+                    <div class="glass-card rounded-xl p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-4">
+                                <button class="p-2 hover:bg-white/10 rounded-lg">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <h2 class="text-xl font-semibold">Август 2025</h2>
+                                <button class="p-2 hover:bg-white/10 rounded-lg">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                                <span class="text-sm text-gray-400">Сегодня</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="px-4 py-2 bg-purple-600 rounded-lg text-sm font-medium">Месяц</button>
+                                <button class="px-4 py-2 hover:bg-white/10 rounded-lg text-sm">Неделя</button>
+                                <button class="px-4 py-2 hover:bg-white/10 rounded-lg text-sm">День</button>
+                                <button class="px-4 py-2 hover:bg-white/10 rounded-lg text-sm">Список</button>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div class="grid grid-cols-7 gap-px bg-gray-700 rounded-lg overflow-hidden">
+                            <!-- Week Headers -->
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Пн</div>
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Вт</div>
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Ср</div>
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Чт</div>
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Пт</div>
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Сб</div>
+                            <div class="bg-navy-700 p-3 text-center text-sm font-medium">Вс</div>
+
+                            <!-- Calendar Days -->
+                            <!-- Week 1 -->
+                            <div class="bg-navy-800 p-3 h-24 text-sm"></div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm"></div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm"></div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">1</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">2</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">3</div>
+
+                            <!-- Week 2 -->
+                            <div class="bg-navy-800 p-3 h-24 text-sm">4</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">5</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">6</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">7</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">8</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">9</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">10</div>
+
+                            <!-- Week 3 -->
+                            <div class="bg-navy-800 p-3 h-24 text-sm">11</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">12</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">13</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">14</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">15</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">16</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">17</div>
+
+                            <!-- Week 4 -->
+                            <div class="bg-navy-800 p-3 h-24 text-sm">18</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">19</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">20</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">21</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">22</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">23</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">24</div>
+
+                            <!-- Week 5 -->
+                            <div class="bg-navy-800 p-3 h-24 text-sm relative">
+                                25
+                                <!-- Task in calendar -->
+                                <div class="absolute bottom-1 left-1 right-1">
+                                    <div class="bg-red-500 text-xs p-1 rounded text-white truncate" data-mock="true">
+                                        Создать дизайн...
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm relative">
+                                26
+                                <div class="absolute bottom-1 left-1 right-1">
+                                    <div class="bg-green-500 text-xs p-1 rounded text-white truncate" data-mock="true">
+                                        Настроить автоматизацию
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">27</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">28</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">29</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">30</div>
+                            <div class="bg-navy-800 p-3 h-24 text-sm">31</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: TeamPage -->
+                <div class="page-content hidden" id="teamPage">
+                    <div class="mb-6 flex items-center justify-between">
+                        <div>
+                            <h1 class="text-2xl font-bold">Команда</h1>
+                            <p class="text-gray-400">Управление участниками проекта</p>
+                        </div>
+                        <button class="btn-primary px-6 py-3 rounded-lg font-medium flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Добавить участника</span>
+                        </button>
+                    </div>
+
+                    <!-- Team Members -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Team Member Card -->
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center text-lg font-semibold">
+                                    A
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold" data-mock="true">Administrator</h3>
+                                    <p class="text-sm text-gray-400">axelencore@mail.ru</p>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-400">Роль:</span>
+                                    <span class="text-sm bg-red-500 px-2 py-1 rounded text-white">Admin</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-400">Проектов:</span>
+                                    <span class="text-sm" data-bind="user.projects">1</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-400">Задач:</span>
+                                    <span class="text-sm" data-bind="user.tasks">0</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex space-x-2">
+                                <button class="flex-1 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-sm transition-colors">
+                                    Редактировать
+                                </button>
+                                <button class="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-red-400 transition-colors">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add Member Card -->
+                        <div class="glass-card rounded-xl p-6 border-2 border-dashed border-gray-600 hover:border-purple-500 transition-colors cursor-pointer">
+                            <div class="text-center py-8">
+                                <div class="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-plus text-xl"></i>
+                                </div>
+                                <h3 class="font-semibold mb-2">Добавить участника</h3>
+                                <p class="text-sm text-gray-400">Пригласить нового участника в команду</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: AdminPanel -->
+                <div class="page-content hidden" id="adminPage">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold">Администрирование</h1>
+                        <p class="text-gray-400">Управление системой и пользователями</p>
+                    </div>
+
+                    <!-- Admin Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Пользователи</p>
+                                    <p class="text-2xl font-bold" data-bind="admin.users">1</p>
+                                </div>
+                                <i class="fas fa-users text-2xl text-blue-500"></i>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Проекты</p>
+                                    <p class="text-2xl font-bold" data-bind="admin.projects">1</p>
+                                </div>
+                                <i class="fas fa-folder text-2xl text-green-500"></i>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Задачи</p>
+                                    <p class="text-2xl font-bold" data-bind="admin.tasks">2</p>
+                                </div>
+                                <i class="fas fa-tasks text-2xl text-yellow-500"></i>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Системные ошибки</p>
+                                    <p class="text-2xl font-bold text-red-500" data-bind="admin.errors">0</p>
+                                </div>
+                                <i class="fas fa-exclamation-triangle text-2xl text-red-500"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- User Management -->
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Управление пользователями</h3>
+                            <div class="space-y-3">
+                                <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <span>Создать пользователя</span>
+                                        <i class="fas fa-plus"></i>
+                                    </div>
+                                </button>
+                                <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <span>Список пользователей</span>
+                                        <i class="fas fa-list"></i>
+                                    </div>
+                                </button>
+                                <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <span>Права доступа</span>
+                                        <i class="fas fa-key"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- System Settings -->
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Системные настройки</h3>
+                            <div class="space-y-3">
+                                <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <span>Резервное копирование</span>
+                                        <i class="fas fa-download"></i>
+                                    </div>
+                                </button>
+                                <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <span>Журнал событий</span>
+                                        <i class="fas fa-history"></i>
+                                    </div>
+                                </button>
+                                <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <span>Настройки безопасности</span>
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: SettingsPage -->
+                <div class="page-content hidden" id="settingsPage">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold">Настройки</h1>
+                        <p class="text-gray-400">Персональные настройки и конфигурация</p>
+                    </div>
+
+                    <!-- Settings Sections -->
+                    <div class="space-y-6">
+                        <!-- Profile Settings -->
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Профиль</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Имя</label>
+                                    <input type="text" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" value="Administrator" data-bind="user.name">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Email</label>
+                                    <input type="email" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" value="axelencore@mail.ru" data-bind="user.email">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification Settings -->
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Уведомления</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span>Email уведомления</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked data-bind="settings.emailNotifications">
+                                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Push уведомления</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" data-bind="settings.pushNotifications">
+                                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Theme Settings -->
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Внешний вид</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Тема</label>
+                                    <select class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" data-bind="settings.theme">
+                                        <option value="dark" selected>Темная</option>
+                                        <option value="light">Светлая</option>
+                                        <option value="auto">Автоматически</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Язык</label>
+                                    <select class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" data-bind="settings.language">
+                                        <option value="ru" selected>Русский</option>
+                                        <option value="en">English</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Save Button -->
+                    <div class="mt-6">
+                        <button class="btn-primary px-8 py-3 rounded-lg font-medium" data-event="click:saveSettings">
+                            Сохранить настройки
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- @COMPONENT: LoginModal [initially hidden] -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden" id="loginModal">
+        <div class="glass-card rounded-2xl p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-tasks text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold mb-2">ENCORE TASKS</h1>
+                <div class="flex justify-center space-x-4">
+                    <button class="px-4 py-2 bg-purple-600 rounded-lg text-sm font-medium">Вход</button>
+                    <button class="px-4 py-2 hover:bg-white/10 rounded-lg text-sm">Регистрация</button>
+                </div>
+            </div>
+
+            <form class="space-y-6" data-event="submit:handleLogin">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" placeholder="Введите ваш email" data-bind="login.email">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Пароль</label>
+                    <div class="relative">
+                        <input type="password" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 pr-12 focus:outline-none focus:border-purple-500" placeholder="Введите пароль" data-bind="login.password">
+                        <button type="button" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full btn-primary py-3 rounded-lg font-medium">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Войти
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- @COMPONENT: TaskModal [create/edit] -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden" id="taskModal">
+        <div class="glass-card rounded-2xl p-8 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">Создать задачу</h2>
+                <button class="p-2 hover:bg-white/10 rounded-lg" onclick="closeModal('taskModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form class="space-y-6" data-event="submit:handleCreateTask">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Название задачи</label>
+                    <input type="text" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" placeholder="Введите название задачи" data-bind="task.title">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Описание</label>
+                    <textarea class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 h-32 resize-none" placeholder="Опишите задачу..." data-bind="task.description"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Приоритет</label>
+                        <select class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" data-bind="task.priority">
+                            <option value="low">Низкий</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="high">Высокий</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Исполнитель</label>
+                        <select class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" data-bind="task.assignee">
+                            <option value="">Выберите исполнителя</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Срок выполнения</label>
+                        <input type="date" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" data-bind="task.dueDate">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Статус</label>
+                        <select class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" data-bind="task.status">
+                            <option value="todo" selected>К выполнению</option>
+                            <option value="inprogress">В работе</option>
+                            <option value="review">На проверке</option>
+                            <option value="done">Выполнено</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Теги</label>
+                    <input type="text" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500" placeholder="Добавьте теги через запятую" data-bind="task.tags">
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 btn-primary py-3 rounded-lg font-medium">
+                        Создать задачу
+                    </button>
+                    <button type="button" class="px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium transition-colors" onclick="closeModal('taskModal')">
+                        Отмена
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement full authentication, database connections, and business logic
+        
+        (function() {
+            // Mock user session data - replace with real authentication
+            const currentUser = {
+                id: 1,
+                name: 'Administrator',
+                email: 'axelencore@mail.ru',
+                role: 'admin'
+            };
+
+            // Mock data - replace with database queries
+            const mockStats = {
+                totalTasks: 2,
+                pending: 1,
+                inProgress: 0,
+                completed: 1,
+                overdue: 0
+            };
+
+            // Page navigation functionality
+            function switchPage(pageName) {
+                // Hide all pages
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.add('hidden');
+                });
+                
+                // Show selected page
+                const targetPage = document.getElementById(pageName + 'Page');
+                if (targetPage) {
+                    targetPage.classList.remove('hidden');
+                }
+
+                // Update sidebar active state
+                document.querySelectorAll('.sidebar-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+
+                // Update page title
+                updatePageTitle(pageName);
+            }
+
+            function updatePageTitle(pageName) {
+                const titles = {
+                    'home': { title: 'Главная', subtitle: 'Сегодня 25.08.2025, У вас: 0 активных задач' },
+                    'boards': { title: 'Канбан доска', subtitle: 'Управление задачами' },
+                    'calendar': { title: 'Календарь', subtitle: 'Планирование задач и управление временем' },
+                    'team': { title: 'Команда', subtitle: 'Управление участниками проекта' },
+                    'admin': { title: 'Администрирование', subtitle: 'Управление системой и пользователями' },
+                    'settings': { title: 'Настройки', subtitle: 'Персональные настройки и конфигурация' }
+                };
+
+                const pageData = titles[pageName] || { title: 'Главная', subtitle: '' };
+                document.querySelector('[data-bind="currentPage.title"]').textContent = pageData.title;
+                document.querySelector('[data-bind="currentPage.subtitle"]').textContent = pageData.subtitle;
+            }
+
+            // Modal functionality
+            window.openModal = function(modalId) {
+                document.getElementById(modalId).classList.remove('hidden');
+            };
+
+            window.closeModal = function(modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+            };
+
+            // Initialize event listeners
+            function initializeEventListeners() {
+                // Sidebar navigation
+                document.querySelectorAll('.sidebar-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const page = this.getAttribute('data-page');
+                        if (page) {
+                            switchPage(page);
+                        }
+                    });
+                });
+
+                // Create task button
+                document.getElementById('createTaskBtn')?.addEventListener('click', function() {
+                    openModal('taskModal');
+                });
+
+                // Add project button
+                document.getElementById('addProjectBtn')?.addEventListener('click', function() {
+                    // TODO: Implement project creation modal
+                    alert('Функциональность создания проекта будет реализована');
+                });
+
+                // Login form (if shown)
+                document.querySelector('[data-event="submit:handleLogin"]')?.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // TODO: Implement real authentication
+                    console.log('Login attempt - implement authentication logic');
+                    closeModal('loginModal');
+                });
+
+                // Task creation form
+                document.querySelector('[data-event="submit:handleCreateTask"]')?.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // TODO: Implement task creation logic
+                    console.log('Task creation - implement database logic');
+                    closeModal('taskModal');
+                });
+
+                // Settings save button
+                document.querySelector('[data-event="click:saveSettings"]')?.addEventListener('click', function() {
+                    // TODO: Implement settings save logic
+                    console.log('Settings save - implement database logic');
+                    alert('Настройки сохранены');
+                });
+            }
+
+            // Initialize the application
+            function initializeApp() {
+                // Check if user is authenticated - for demo, assume they are
+                // In real implementation, check session/token and show login modal if needed
+                
+                // Hide admin panel if user is not admin
+                if (currentUser.role !== 'admin') {
+                    document.querySelector('[data-admin-only="true"]').style.display = 'none';
+                }
+
+                // Update UI with user data
+                document.querySelector('[data-bind="user.name"]').textContent = currentUser.name;
+                
+                // Update statistics
+                Object.keys(mockStats).forEach(key => {
+                    const element = document.querySelector(`[data-bind="stats.${key}"]`);
+                    if (element) {
+                        element.textContent = mockStats[key];
+                    }
+                });
+
+                // Initialize event listeners
+                initializeEventListeners();
+
+                // Show home page by default
+                switchPage('home');
+            }
+
+            // Start the application when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeApp);
+            } else {
+                initializeApp();
+            }
+        })();
+    </script>
+</body>
+</html>

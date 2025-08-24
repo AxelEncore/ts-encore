@@ -21,14 +21,15 @@ export default function SettingsPage() {
   const { toast } = useToast();
 
   // Redirect to login if not authenticated
-  if (!user) {
-    setLocation("/login");
-    return null;
-  }
+  useEffect(() => {
+    if (!user) {
+      setLocation("/login");
+    }
+  }, [user, setLocation]);
 
   const [profileData, setProfileData] = useState({
-    name: user.name,
-    email: user.email,
+    name: user?.name || "",
+    email: user?.email || "",
   });
 
   const [settingsData, setSettingsData] = useState({
@@ -45,10 +46,12 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
-    setProfileData({
-      name: user.name,
-      email: user.email,
-    });
+    if (user) {
+      setProfileData({
+        name: user.name,
+        email: user.email,
+      });
+    }
   }, [user]);
 
   const updateProfileMutation = useMutation({

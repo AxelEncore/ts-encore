@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import Sidebar from "@/components/layout/sidebar";
@@ -12,10 +13,11 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
 
   // Redirect to login if not authenticated
-  if (!user) {
-    setLocation("/login");
-    return null;
-  }
+  useEffect(() => {
+    if (!user) {
+      setLocation("/login");
+    }
+  }, [user, setLocation]);
 
   const { data: userStats } = useQuery({
     queryKey: ["/api/stats/user"],
@@ -53,7 +55,7 @@ export default function Dashboard() {
         <main className="flex-1 p-6 overflow-auto">
           <div className="mb-6">
             <h1 className="text-2xl font-bold mb-2" data-testid="welcome-title">
-              {getGreeting()}, {user.name}!
+              {getGreeting()}, {user?.name || "Пользователь"}!
             </h1>
             <p className="text-muted-foreground" data-testid="welcome-subtitle">
               Сегодня {getCurrentDate()}, У вас: {userStats?.totalTasks || 0} активных задач
